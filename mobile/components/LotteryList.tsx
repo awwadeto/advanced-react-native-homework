@@ -13,6 +13,10 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Lottery, LotteryDetailsNavigationProp } from '../types';
 import { colors } from '../colors';
+import {
+  LotteryListSortingOptions,
+  useLotteriesSortingContext,
+} from '../context/LotteriesSortingContext';
 import SearchInput from './SearchInput';
 
 type Props = {
@@ -32,6 +36,7 @@ const LotteryList = ({
   registeredLotteries,
 }: Props) => {
   const navigation = useNavigation<LotteryDetailsNavigationProp>();
+  const { selectedSorting } = useLotteriesSortingContext();
   const [filter, setFilter] = useState('');
   const { width } = useWindowDimensions();
   const scrollOffsetY = useRef(new Animated.Value(0)).current;
@@ -54,9 +59,21 @@ const LotteryList = ({
     extrapolate: 'clamp',
   });
 
+  const getPrizeValue = (prize: string): number => {
+    const parsedPrize = Number.parseFloat(prize.replace(/[^\d.-]/g, ''));
+    return Number.isNaN(parsedPrize) ? 0 : parsedPrize;
+  };
+
   const filteredLotteries = useMemo(
-    () => lotteries?.filter((lottery) => lottery.name.includes(filter)),
-    [filter, lotteries],
+    () =>
+      lotteries
+        ?.filter((lottery) => lottery.name.includes(filter))
+        .sort((a, b) =>
+          selectedSorting === LotteryListSortingOptions.Ascending
+            ? getPrizeValue(a.prize) - getPrizeValue(b.prize)
+            : getPrizeValue(b.prize) - getPrizeValue(a.prize),
+        ),
+    [filter, lotteries, selectedSorting],
   );
 
   const renderItem = ({ item }: { item: Lottery }) => {
