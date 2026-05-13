@@ -8,6 +8,7 @@ import { ToastProvider } from 'react-native-toast-notifications';
 import Home from './screens/Home';
 import AddLottery from './screens/AddLottery';
 import RegisterModal from './screens/RegisterModal';
+import { LotteryDetails } from './screens/LotteryDetails';
 import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -23,6 +24,11 @@ export default function App() {
         <Stack.Navigator>
           <Stack.Group>
             <Stack.Screen name="Home" component={Home} options={options} />
+            <Stack.Screen
+              name="LotteryDetails"
+              component={LotteryDetails}
+              options={options}
+            />
             <Stack.Screen
               name="AddLottery"
               component={AddLottery}
